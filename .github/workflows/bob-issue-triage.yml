@@ -106,11 +106,16 @@ jobs:
           PRIORITY="${{ steps.triage.outputs.priority }}"
           CATEGORY="${{ steps.triage.outputs.category }}"
           
+          # Create labels if they don't exist
+          for label in $CATEGORY priority:$PRIORITY ${LABELS//,/ }; do
+            gh label create "$label" --force 2>/dev/null || true
+          done
+          
           # Add category and priority as labels
           ALL_LABELS="$CATEGORY,priority:$PRIORITY,$LABELS"
           
           # Apply labels (comma-separated)
-          gh issue edit ${{ github.event.issue.number }} --add-label "$ALL_LABELS"
+          gh issue edit ${{ github.event.issue.number }} --add-label "$ALL_LABELS" || echo "Some labels may not exist, but continuing..."
 
       - name: Post triage comment
         env:
