@@ -1,0 +1,6 @@
+.bob/
+.env
+node_modules/
+*.log
+
+# Made with Bob
