@@ -106,8 +106,9 @@ jobs:
           PRIORITY="${{ steps.triage.outputs.priority }}"
           CATEGORY="${{ steps.triage.outputs.category }}"
           
-          # Create labels if they don't exist
-          for label in $CATEGORY priority:$PRIORITY ${LABELS//,/ }; do
+          # Create labels if they don't exist (convert comma-separated to array)
+          IFS=',' read -ra LABEL_ARRAY <<< "$LABELS"
+          for label in "$CATEGORY" "priority:$PRIORITY" "${LABEL_ARRAY[@]}"; do
             gh label create "$label" --force 2>/dev/null || true
           done
           
@@ -121,25 +122,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          COMMENT="${{ steps.triage.outputs.comment }}"
-          
-          cat > triage_comment.md <<EOF
-          ## 🤖 Automated Triage
-          
-          *This issue has been automatically triaged by [Bob Shell](https://bob.ibm.com).*
-          
-          **Priority:** \`${{ steps.triage.outputs.priority }}\`  
-          **Category:** \`${{ steps.triage.outputs.category }}\`  
-          **Labels:** \`${{ steps.triage.outputs.labels }}\`
-          
-          ---
-          
-          $COMMENT
-          
-          ---
-          
-          *If this triage is incorrect, please update the labels manually or mention a maintainer.*
-          EOF
+          cat > triage_comment.md <<'ENDOFCOMMENT'
+## 🤖 Automated Triage
+
+*This issue has been automatically triaged by [Bob Shell](https://bob.ibm.com).*
+
+**Priority:** `${{ steps.triage.outputs.priority }}`
+**Category:** `${{ steps.triage.outputs.category }}`
+**Labels:** `${{ steps.triage.outputs.labels }}`
+
+---
+
+${{ steps.triage.outputs.comment }}
+
+---
+
+*If this triage is incorrect, please update the labels manually or mention a maintainer.*
+ENDOFCOMMENT
           
           gh issue comment ${{ github.event.issue.number }} --body-file triage_comment.md
 
