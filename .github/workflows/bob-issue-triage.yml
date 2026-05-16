@@ -122,23 +122,25 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cat > triage_comment.md <<'ENDOFCOMMENT'
-## 🤖 Automated Triage
-
-*This issue has been automatically triaged by [Bob Shell](https://bob.ibm.com).*
-
-**Priority:** `${{ steps.triage.outputs.priority }}`
-**Category:** `${{ steps.triage.outputs.category }}`
-**Labels:** `${{ steps.triage.outputs.labels }}`
-
----
-
-${{ steps.triage.outputs.comment }}
-
----
-
-*If this triage is incorrect, please update the labels manually or mention a maintainer.*
-ENDOFCOMMENT
+          {
+            echo "## 🤖 Automated Triage"
+            echo ""
+            echo "*This issue has been automatically triaged by [Bob Shell](https://bob.ibm.com).*"
+            echo ""
+            echo "**Priority:** \`${{ steps.triage.outputs.priority }}\`"
+            echo "**Category:** \`${{ steps.triage.outputs.category }}\`"
+            echo "**Labels:** \`${{ steps.triage.outputs.labels }}\`"
+            echo ""
+            echo "---"
+            echo ""
+            echo "${{ steps.triage.outputs.comment }}"
+            echo ""
+            echo "---"
+            echo ""
+            echo "*If this triage is incorrect, please update the labels manually or mention a maintainer.*"
+          } > triage_comment.md
+          echo "--- Final triage comment ---"
+          cat triage_comment.md
           
           gh issue comment ${{ github.event.issue.number }} --body-file triage_comment.md
 
